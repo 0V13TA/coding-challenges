@@ -168,7 +168,7 @@ function update_html_board(board: Board, canvas: HTMLDivElement) {
   for (let i = 0; i < board.cells.length; i++) {
     const cell = board.cells[i];
     const p = canvas.children.item(i) as HTMLParagraphElement | null;
-    if (p && cell.value !== 0) p.textContent = cell.value.toString();
+    if (p) p.textContent = cell.value === 0 ? "" : cell.value.toString();
 
     if (p && get_info_from_cell(p) !== board.selected_cell) {
       p.style.background = "";
@@ -193,7 +193,8 @@ function update_html_board(board: Board, canvas: HTMLDivElement) {
     );
     if (p) {
       p.style.border = "1px solid rgb(255, 48, 0)";
-      p.style.background = "#ff8600";
+      const cell = get_cell(board, ...board.selected_cell);
+      if (cell?.valid) p.style.background = "#ff8600";
     }
   }
 }
@@ -212,7 +213,6 @@ canvas.addEventListener(
     const p = e.target as HTMLParagraphElement | null;
     if (!(p instanceof HTMLParagraphElement)) return;
     console.log(p);
-
 
     board.selected_cell = get_info_from_cell(p);
     update_html_board(board, canvas);
@@ -281,6 +281,9 @@ addEventListener("keyup", (e) => {
         parseInt(e.key);
   }
 
+  if ((e.key === "Backspace" || e.key === "Delete") && board.selected_cell) {
+    get_cell(board, ...board.selected_cell)!.value = 0;
+  }
   validate(board);
   update_html_board(board, canvas);
 });
