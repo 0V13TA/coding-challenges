@@ -4,6 +4,7 @@ import "./style.css";
 
 type Cell = {
   value: number;
+  given: boolean;
   valid: boolean;
   row_pos: number;
   col_pos: number;
@@ -45,6 +46,7 @@ function create_board(
       const cell: Cell = {
         value: 0,
         valid: true,
+        given: false, // For puzzle generation and stuffs. Give it special color
         group_error: false,
         row_pos: ro,
         col_pos: co,
@@ -170,7 +172,7 @@ function update_html_board(board: Board, canvas: HTMLDivElement) {
     const p = canvas.children.item(i) as HTMLParagraphElement | null;
     if (p) p.textContent = cell.value === 0 ? "" : cell.value.toString();
 
-    if (p && get_info_from_cell(p) !== board.selected_cell) {
+    if (p) {
       p.style.background = "";
       p.style.border = "1px solid #afafaf";
       if ((cell.row_pos + 1) % 3 === 0) p.style.borderRight = "1px solid black";
@@ -212,7 +214,6 @@ canvas.addEventListener(
   (e) => {
     const p = e.target as HTMLParagraphElement | null;
     if (!(p instanceof HTMLParagraphElement)) return;
-    console.log(p);
 
     board.selected_cell = get_info_from_cell(p);
     update_html_board(board, canvas);
